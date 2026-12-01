@@ -55,6 +55,8 @@ def test_月の移動は年をまたぐ():
 
 from datetime import timedelta  # noqa: E402
 
+from django.template.loader import render_to_string  # noqa: E402
+
 from apps.core.testing import NOW  # noqa: E402
 from apps.events.models import Event  # noqa: E402
 from apps.events.services.dates import period_index  # noqa: E402
@@ -99,6 +101,23 @@ def test_今日はまだの連続記録も読み上げる():
     yesterday = TODAY - timedelta(1)
     e = make_event(last_local_date=yesterday, streak_count=3, streak_period=period_index(yesterday, "day"))
     assert "3日連続（今日はまだ）" in tile(e, TODAY).aria_label
+
+
+def test_連続記録があるときは_見えている文字の並びのまま読み上げる():
+    """名前・経過・連続の数が、読み上げの中で同じ順に続く（axe の label-content-name-mismatch、WCAG 2.5.3）。"""
+    yesterday = TODAY - timedelta(1)
+    e = make_event(
+        last_local_date=yesterday, streak_unit="week", streak_count=3, streak_period=period_index(yesterday, "week")
+    )
+    assert tile(e, TODAY).aria_label.startswith("シーツ交換、1日前、3週連続")
+
+
+def test_タイルの連続記録のバッジは_経過のあとに置く():
+    """画面では右上に出すが、見えている文字の順は「名前・経過・連続」にする（読み上げの名前と合わせる）。"""
+    yesterday = TODAY - timedelta(1)
+    e = make_event(last_local_date=yesterday, streak_count=3, streak_period=period_index(yesterday, "day"))
+    html = render_to_string("web/_tile.html", {"t": tile(e, TODAY)})
+    assert html.index('class="name"') < html.index('class="ago') < html.index('class="streak')
 
 
 # --- 詳細画面：月や年で丸めたときは、正確な日数も出す（レビュー D9） ---

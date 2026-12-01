@@ -9,9 +9,10 @@
           data-move-url="{% url 'web:event_move' t.event.id %}"
           aria-label="{{ t.aria_label }}">
     <span class="x" data-x aria-hidden="true">×</span>
-    {% if t.streak %}<span class="streak{% if not t.streak.current %} pending{% endif %}" aria-hidden="true"><span class="fire">🔥</span>{{ t.streak.count }}{% if t.streak_unit_label %}<small>{{ t.streak_unit_label }}</small>{% endif %}</span>{% endif %}
     <span class="emo" aria-hidden="true">{{ t.event.emoji }}</span>
     <span class="name">{{ t.event.name }}</span>
     {% if t.never %}<span class="ago never">まだ</span>{% else %}<span class="ago">{{ t.number }}{% if t.unit %}<small>{{ t.unit }}</small>{% endif %}</span>{% endif %}
+    {# 連続のバッジは右上に出すが、文字の順は経過のあと（読み上げの名前と同じ順、axe の label-content-name-mismatch） #}
+    {% if t.streak %}<span class="streak{% if not t.streak.current %} pending{% endif %}" aria-hidden="true"><span class="fire">🔥</span>{{ t.streak.count }}{% if t.streak_unit_label %}<small>{{ t.streak_unit_label }}</small>{% endif %}</span>{% endif %}
   </button>
 </li>
