@@ -43,15 +43,13 @@ class Tile:
     def aria_label(self) -> str:
         e = self.event
         if self.never:
-            state = "まだ記録なし"
-        elif self.unit:
-            state = f"{self.number}{self.unit}にやった"  # 「3時間前にやった」「5日前にやった」
-        else:
-            state = f"{self.number}やった"  # 「さっきやった」「今日やった」
-        s = f"{e.name}、{state}"
+            return f"{e.name}、まだ記録なし。ダブルタップで記録"
         if self.streak:
-            s += f"、{self.streak.text}" + ("" if self.streak.current else self.streak.pending_text)
-        return s + "。ダブルタップで記録"
+            # 見えている文字（名前・経過・連続の数）を、同じ順に続けて読む（WCAG 2.5.3）。間に「やった」を挟まない
+            pending = "" if self.streak.current else self.streak.pending_text
+            return f"{e.name}、{self.number}{self.unit}、{self.streak.text}{pending}。ダブルタップで記録"
+        did = "にやった" if self.unit else "やった"  # 「5日前にやった」「さっきやった」
+        return f"{e.name}、{self.number}{self.unit}{did}。ダブルタップで記録"
 
 
 def tile(event: Event, today: date, now: datetime | None = None) -> Tile:
